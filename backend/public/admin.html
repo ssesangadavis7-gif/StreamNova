@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>StreamNova Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:20px auto;padding:0 16px;background:#0a0e1a;color:#eef1fb}
+input,select,button{padding:8px;margin:4px 4px 4px 0;border-radius:8px;border:1px solid #333;background:#131a2d;color:#fff}
+button{background:#6d4aff;border:0;cursor:pointer}.r{display:flex;gap:8px;align-items:center;border-bottom:1px solid #222;padding:8px 0;flex-wrap:wrap}.r span{flex:1}</style></head><body>
+<h1>StreamNova Admin</h1>
+<input id="k" type="password" placeholder="Admin key"><button onclick="load()">Sign in</button>
+<div id="f" hidden><h3>Add match</h3>
+<input id="sport" placeholder="Sport"><input id="home" placeholder="Home"><input id="away" placeholder="Away"><input id="score" placeholder="Score">
+<input id="url" placeholder="Licensed HLS .m3u8 URL"><button onclick="add()">Add</button></div>
+<div id="l"></div>
+<script>
+const H=()=>({"x-admin-key":k.value,"Content-Type":"application/json"});
+async function load(){const r=await fetch("/api/admin/matches",{headers:H()});if(!r.ok)return alert("Wrong key");
+f.hidden=false;const d=await r.json();l.innerHTML="";d.forEach(m=>{const e=document.createElement("div");e.className="r";
+e.innerHTML=`<span>${esc(m.sport)}: ${esc(m.home)} vs ${esc(m.away)} (${esc(m.score||"")})</span>`;
+const b=document.createElement("button");b.textContent=m.live?"Set not live":"Set live";b.onclick=()=>upd(m.id,{live:!m.live});
+const x=document.createElement("button");x.textContent="Delete";x.onclick=()=>del(m.id);e.append(b,x);l.append(e)})}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function upd(id,b){await fetch("/api/admin/matches/"+id,{method:"PUT",headers:H(),body:JSON.stringify(b)});load()}
+async function del(id){await fetch("/api/admin/matches/"+id,{method:"DELETE",headers:H()});load()}
+async function add(){await fetch("/api/admin/matches",{method:"POST",headers:H(),body:JSON.stringify({sport:sport.value,home:home.value,away:away.value,score:score.value,streamUrl:url.value})});load()}
+</script></body></html>

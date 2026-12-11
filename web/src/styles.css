@@ -1,0 +1,21 @@
+:root{--bg:#0a0e1a;--card:#131a2d;--tx:#eef1fb;--mu:#8e99b8;--ac:#6d4aff;--ac2:#00c2ff;--bd:#222b45;--live:#ff3b5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 5vw;background:var(--bg);border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px}.sp{flex:1}
+.pill{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:8px 14px;cursor:pointer;transition:.25s;white-space:nowrap}
+.pill.on{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent}
+main{max-width:1100px;margin:auto;padding:12px 5vw 60px}.tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;transition:transform .25s,box-shadow .25s;animation:rise .5s both}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 30px #6d4aff33}
+.row{display:flex;justify-content:space-between;margin-top:10px;font-weight:600}.mu{color:var(--mu);font-size:13px}.live{color:var(--live);font-weight:700;font-size:12px}
+.sec{display:flex;align-items:center;gap:8px;font-size:18px}.dot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pulse 1.4s infinite}
+.wbtn,.login button{margin-top:12px;width:100%;border:0;border-radius:10px;padding:10px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));cursor:pointer}
+.ghost{background:#fff2!important}
+.sk{height:110px;border-radius:16px;background:linear-gradient(90deg,var(--card) 25%,var(--bd) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+.overlay{position:fixed;inset:0;z-index:20;background:#05070de6;display:flex;align-items:center;justify-content:center;padding:16px;animation:rise .3s both}
+.pbox{position:relative;width:100%;max-width:960px}.pbox video{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px}
+.ptitle{margin-top:8px;font-weight:700}.pmsg{position:absolute;top:40%;left:0;right:0;text-align:center}
+.login{max-width:320px;margin:12px auto}.login input{width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.close{position:absolute;top:8px;right:8px;border:0;border-radius:50%;width:36px;height:36px;background:#000a;color:#fff;cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes pulse{50%{opacity:.3}}@keyframes sh{to{background-position:-200% 0}}

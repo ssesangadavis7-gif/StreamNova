@@ -1,13 +1,21 @@
 # StreamNova
 
-Responsive sports streaming website: live matches, sport filters, a full-screen player with quality selection, and a Data Saver mode.
+Original sports streaming platform: responsive website, Android app, API and admin panel.
 
-## Run locally
-Open `index.html` in a browser (no build step).
+| Folder | What | Tech |
+|---|---|---|
+| `web/` | Website | React + Vite, hls.js |
+| `mobile/` | Android app | Flutter |
+| `backend/` | API + admin panel (`/admin.html`) | Node.js + Express (PostgreSQL schema included) |
+| `docs/prototype.html` | Design prototype | HTML |
 
-## Roadmap
-- React + Vite website
-- Flutter Android app
-- Node.js + Express backend, PostgreSQL
-- HLS adaptive streaming via CDN (licensed sources only)
-- Protected admin dashboard
+## Quick start
+    cd backend && cp .env.example .env && npm install && npm start     # API on :4000
+    cd web && npm install && npm run dev                                 # website on :5173
+
+Admin panel: http://localhost:4000/admin.html (admin key from `ADMIN_KEY`, default `change-admin-key`; change it before deploying).
+
+## Notes
+- Data Saver: caps playback at 480p (web via hls.js level cap, app via saved setting), responses are small and cacheable.
+- Stream URLs are only given to logged-in users. Add licensed HLS (.m3u8) URLs per match in the admin panel. Only use streams you have rights to broadcast.
+- The backend currently stores data in memory; `schema.sql` is the PostgreSQL version to wire in with `pg` before production.
