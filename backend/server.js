@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import { footballMatches } from "./sports.js";
 
 const app = express();
 app.use(cors());
@@ -30,10 +31,11 @@ const admin = (req, res, next) =>
 
 app.get("/api/health", (_, res) => res.json({ ok: true }));
 
-app.get("/api/matches", (req, res) => {
+app.get("/api/matches", async (req, res) => {
   const { sport, live } = req.query;
+  const all = [...matches.map(pub), ...(await footballMatches())];
   res.set("Cache-Control", "public, max-age=5"); // small, cacheable responses save data
-  res.json(matches.filter(m => (!sport || m.sport === sport) && (live !== "1" || m.live)).map(pub));
+  res.json(all.filter(m => (!sport || m.sport === sport) && (live !== "1" || m.live)));
 });
 
 app.post("/api/auth/register", async (req, res) => {

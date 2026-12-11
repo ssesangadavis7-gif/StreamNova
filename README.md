@@ -15,6 +15,9 @@ Original sports streaming platform: responsive website, Android app, API and adm
 
 Admin panel: http://localhost:4000/admin.html (admin key from `ADMIN_KEY`, default `change-admin-key`; change it before deploying).
 
+## Live scores
+Set `FOOTBALL_DATA_KEY` in `backend/.env` (free key from football-data.org). Today's football fixtures and live scores then appear automatically beside the matches you add in the admin panel. Responses are cached for 30 seconds to stay inside the free limit. Streams are still added per match by you, from licensed sources only.
+
 ## Notes
 - Data Saver: caps playback at 480p (web via hls.js level cap, app via saved setting), responses are small and cacheable.
 - Stream URLs are only given to logged-in users. Add licensed HLS (.m3u8) URLs per match in the admin panel. Only use streams you have rights to broadcast.
