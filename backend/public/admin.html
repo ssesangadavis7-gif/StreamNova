@@ -7,7 +7,7 @@ button{background:#6d4aff;border:0;cursor:pointer}.r{display:flex;gap:8px;align-
 <input id="k" type="password" placeholder="Admin key"><button onclick="load()">Sign in</button>
 <div id="f" hidden><h3>Add match</h3>
 <input id="sport" placeholder="Sport"><input id="home" placeholder="Home"><input id="away" placeholder="Away"><input id="score" placeholder="Score">
-<input id="url" placeholder="Licensed HLS .m3u8 URL"><button onclick="add()">Add</button></div>
+<input id="url" placeholder="Licensed HLS .m3u8 URL"><button id="addb" onclick="add()">Add</button></div>
 <h3>Import licensed playlist</h3>
 <p style="opacity:.7;font-size:14px">Paste an M3U playlist or a JSON list from a source you have rights to, or choose a file. Only http(s) links are imported.</p>
 <textarea id="pl" rows="5" style="width:100%;background:#131a2d;color:#fff;border:1px solid #333;border-radius:8px;padding:8px"></textarea>
@@ -17,9 +17,11 @@ button{background:#6d4aff;border:0;cursor:pointer}.r{display:flex;gap:8px;align-
 const H=()=>({"x-admin-key":k.value,"Content-Type":"application/json"});
 async function load(){const r=await fetch("/api/admin/matches",{headers:H()});if(!r.ok)return alert("Wrong key");
 f.hidden=false;const d=await r.json();l.innerHTML="";d.forEach(m=>{const e=document.createElement("div");e.className="r";
-e.innerHTML=`<span>${esc(m.sport)}: ${esc(m.home)} vs ${esc(m.away)} (${esc(m.score||"")})</span>`;
+e.innerHTML=`<span>${esc(m.sport)}: ${esc(m.home)} vs ${esc(m.away)} (${esc(m.score||"")})${m.hidden?" [hidden]":""}</span>`;
 const b=document.createElement("button");b.textContent=m.live?"Set not live":"Set live";b.onclick=()=>upd(m.id,{live:!m.live});
-const x=document.createElement("button");x.textContent="Delete";x.onclick=()=>del(m.id);e.append(b,x);l.append(e)})}
+const x=document.createElement("button");x.textContent="Delete";x.onclick=()=>{if(confirm("Delete this entry?"))del(m.id)};
+const hb=document.createElement("button");hb.textContent=m.hidden?"Show":"Hide";hb.onclick=()=>upd(m.id,{hidden:!m.hidden});
+const eb=document.createElement("button");eb.textContent="Edit";eb.onclick=()=>edit(m);e.append(eb,hb,b,x);l.append(e)})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function upd(id,b){await fetch("/api/admin/matches/"+id,{method:"PUT",headers:H(),body:JSON.stringify(b)});load()}
 async function del(id){await fetch("/api/admin/matches/"+id,{method:"DELETE",headers:H()});load()}
@@ -27,5 +29,9 @@ async function imp(){let t=pl.value;if(pf.files[0])t=await pf.files[0].text();le
 try{if(JSON.parse(t) instanceof Array)json=true}catch{}
 const h=H();h["Content-Type"]=json?"application/json":"text/plain";
 const r=await fetch("/api/admin/import",{method:"POST",headers:h,body:t});const d=await r.json();alert(d.error||("Imported "+d.imported));load()}
-async function add(){await fetch("/api/admin/matches",{method:"POST",headers:H(),body:JSON.stringify({sport:sport.value,home:home.value,away:away.value,score:score.value,streamUrl:url.value})});load()}
+let editing=null;
+function edit(m){editing=m.id;sport.value=m.sport||"";home.value=m.home||"";away.value=m.away||"";score.value=m.score||"";url.value=m.streamUrl||"";addb.textContent="Save changes";f.scrollIntoView()}
+async function add(){const b={sport:sport.value,home:home.value,away:away.value,score:score.value,streamUrl:url.value};
+await fetch(editing?"/api/admin/matches/"+editing:"/api/admin/matches",{method:editing?"PUT":"POST",headers:H(),body:JSON.stringify(b)});
+editing=null;addb.textContent="Add";[sport,home,away,score,url].forEach(i=>i.value="");load()}
 </script></body></html>

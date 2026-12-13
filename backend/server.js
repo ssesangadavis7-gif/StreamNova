@@ -34,7 +34,7 @@ app.get("/api/health", (_, res) => res.json({ ok: true }));
 
 app.get("/api/matches", async (req, res) => {
   const { sport, live } = req.query;
-  const all = [...matches.map(pub), ...(await footballMatches())];
+  const all = [...matches.filter(m => !m.hidden).map(pub), ...(await footballMatches())];
   res.set("Cache-Control", "public, max-age=5"); // small, cacheable responses save data
   res.json(all.filter(m => (!sport || m.sport === sport) && (live !== "1" || m.live)));
 });
@@ -56,7 +56,7 @@ app.post("/api/auth/login", async (req, res) => {
 // Stream URL is only released to logged-in users
 app.get("/api/stream/:id", auth, (req, res) => {
   const m = matches.find(x => x.id === +req.params.id);
-  if (!m || !m.streamUrl) return res.status(404).json({ error: "No stream for this match yet" });
+  if (!m || m.hidden || !m.streamUrl) return res.status(404).json({ error: "No stream for this match yet" });
   res.json({ url: m.streamUrl });
 });
 
