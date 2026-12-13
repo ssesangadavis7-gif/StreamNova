@@ -1,0 +1,25 @@
+# Render Blueprint: backend API + PostgreSQL. Check Render's current free-plan limits before relying on it.
+services:
+  - type: web
+    name: streamnova-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: streamnova-db, property: connectionString }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: API_SPORTS_KEY
+        sync: false
+databases:
+  - name: streamnova-db
+    plan: free

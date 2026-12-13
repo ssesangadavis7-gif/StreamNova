@@ -8,9 +8,13 @@ import { parseM3U, parseJSON } from "./playlist.js";
 import { createStore } from "./db.js";
 import { streamInfo } from "./streams.js";
 
+if (process.env.NODE_ENV === "production" && (!process.env.JWT_SECRET || !process.env.ADMIN_KEY || process.env.ADMIN_KEY === "change-admin-key")) {
+  console.error("Set strong JWT_SECRET and ADMIN_KEY before running in production."); process.exit(1);
+}
 const store = await createStore();
 const app = express();
-app.use(cors());
+const ORIGINS = (process.env.CORS_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+app.use(cors(ORIGINS.length ? { origin: ORIGINS } : undefined)); // set CORS_ORIGIN to your website address in production
 app.use(compression()); // smaller responses = less data for viewers
 app.use(express.json());
 app.use(express.static(new URL("./public", import.meta.url).pathname));
