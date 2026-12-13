@@ -2,7 +2,8 @@ import express from "express";
 import cors from "cors";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-import { footballMatches } from "./sports.js";
+import compression from "compression";
+import { feedMatches } from "./sports.js";
 import { parseM3U, parseJSON } from "./playlist.js";
 import { createStore } from "./db.js";
 import { streamInfo } from "./streams.js";
@@ -10,6 +11,7 @@ import { streamInfo } from "./streams.js";
 const store = await createStore();
 const app = express();
 app.use(cors());
+app.use(compression()); // smaller responses = less data for viewers
 app.use(express.json());
 app.use(express.static(new URL("./public", import.meta.url).pathname));
 
@@ -29,7 +31,7 @@ app.get("/api/health", (_, res) => res.json({ ok: true, store: store.kind }));
 
 app.get("/api/matches", wrap(async (req, res) => {
   const { sport, live } = req.query;
-  const all = [...(await store.list()).filter(m => !m.hidden).map(pub), ...(await footballMatches())];
+  const all = [...(await store.list()).filter(m => !m.hidden).map(pub), ...(await feedMatches())];
   res.set("Cache-Control", "public, max-age=5"); // small, cacheable responses save data
   res.json(all.filter(m => (!sport || m.sport === sport) && (live !== "1" || m.live)));
 }));

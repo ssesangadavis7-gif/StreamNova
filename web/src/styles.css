@@ -26,3 +26,4 @@ footer{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-conte
 footer button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px}footer button:hover{color:var(--tx)}
 .legal{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:24px;max-width:480px;line-height:1.5}
 @media (max-width:640px){header{flex-wrap:wrap;gap:8px}nav{order:3;width:100%}}
+.lg{margin:22px 0 0;font-size:15px;color:var(--mu)}select.search{border-radius:12px}

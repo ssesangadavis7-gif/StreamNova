@@ -5,14 +5,15 @@
  "scripts": {
   "start": "node server.js",
   "dev": "node --watch server.js",
-  "test": "node --test test/db.test.js test/streams.test.js"
+  "test": "node --test test/db.test.js test/streams.test.js test/sports.test.js"
  },
  "dependencies": {
   "bcryptjs": "^2.4.3",
   "cors": "^2.8.5",
   "express": "^4.19.2",
   "jsonwebtoken": "^9.0.2",
-  "pg": "^8.12.0"
+  "pg": "^8.12.0",
+  "compression": "^1.7.4"
  },
  "devDependencies": {
   "pg-mem": "^3.0.2"

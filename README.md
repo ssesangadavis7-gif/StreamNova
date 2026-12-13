@@ -15,7 +15,10 @@ Original sports streaming platform: responsive website, Android app, API and adm
 
 Admin panel: http://localhost:4000/admin.html (admin key from `ADMIN_KEY`, default `change-admin-key`; change it before deploying).
 
-## Live scores
+## Live scores (all leagues)
+Set `API_SPORTS_KEY` in `backend/.env` (free key from dashboard.api-football.com). Today's fixtures and live scores for every football league that provider covers (1000+) plus basketball then appear, grouped by league, with a league filter and search on the website. The free plan allows 100 requests per day per sport, so results are cached (`API_SPORTS_TTL`, default 900 seconds); a paid plan allows faster updates. Without it, `FOOTBALL_DATA_KEY` gives major European leagues only. Tennis and cricket need another provider.
+
+## Live scores (older note)
 Set `FOOTBALL_DATA_KEY` in `backend/.env` (free key from football-data.org). Today's football fixtures and live scores then appear automatically beside the matches you add in the admin panel. Responses are cached for 30 seconds to stay inside the free limit. Streams are still added per match by you, from licensed sources only.
 
 ## Database

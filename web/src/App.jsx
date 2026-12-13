@@ -80,7 +80,11 @@ export default function App() {
   const [view, setView] = useState("matches");
   const [q, setQ] = useState("");
   const [legal, setLegal] = useState("");
-  const shown = matches.filter(m => `${m.home} ${m.away} ${m.league} ${m.sport}`.toLowerCase().includes(q.toLowerCase()));
+  const [league, setLeague] = useState("All");
+  const [limit, setLimit] = useState(40);
+  const leagues = ["All", ...[...new Set(matches.map(m => m.league).filter(Boolean))].sort()];
+  const shown = matches.filter(m => (league === "All" || m.league === league) && `${m.home} ${m.away} ${m.league} ${m.sport}`.toLowerCase().includes(q.toLowerCase()));
+  const groups = shown.slice(0, limit).reduce((g, m) => { (g[m.league || "Other"] ||= []).push(m); return g; }, {});
   const live = shown.filter(m => m.live);
 
   return (
@@ -113,8 +117,12 @@ export default function App() {
               {loading ? [1, 2, 3].map(i => <div key={i} className="sk" />) :
                 live.length ? live.map(m => <Card key={m.id} m={m} onWatch={() => setWatch(m)} />) : <p className="mu">No live matches right now.</p>}
             </div>
-            <div className="tabs">{SPORTS.map(s => <button key={s} className={"pill" + (s === sport ? " on" : "")} onClick={() => setSport(s)}>{s}</button>)}</div>
-            <div className="grid">{!loading && shown.map(m => <Card key={m.id} m={m} onWatch={() => setWatch(m)} />)}</div>
+            <div className="tabs">{SPORTS.map(s => <button key={s} className={"pill" + (s === sport ? " on" : "")} onClick={() => { setSport(s); setLeague("All"); setLimit(40); }}>{s}</button>)}</div>
+            <select className="search" value={league} onChange={e => { setLeague(e.target.value); setLimit(40); }}>{leagues.map(l => <option key={l}>{l}</option>)}</select>
+            {!loading && Object.entries(groups).map(([lg, list]) => (
+              <section key={lg}><h3 className="lg">{lg}</h3><div className="grid">{list.map(m => <Card key={m.id} m={m} onWatch={() => setWatch(m)} />)}</div></section>
+            ))}
+            {shown.length > limit && <button className="wbtn" onClick={() => setLimit(limit + 40)}>Show more ({shown.length - limit} left)</button>}
           </>
         )}
       </main>
@@ -135,7 +143,7 @@ export default function App() {
 function Card({ m, onWatch }) {
   return (
     <div className="card">
-      <div className="mu">{m.sport} {m.live && <span className="live">● LIVE</span>}</div>
+      <div className="mu">{m.sport} {m.live && <span className="live">● LIVE{m.minute ? ` ${m.minute}'` : ""}</span>}</div>
       <div className="row"><span>{m.home}</span>{m.away && <><span>vs</span><span>{m.away}</span></>}</div>
       <div className="row"><span>{m.score || (m.kickoff && new Date(m.kickoff).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span></div>
       {m.live && <button className="wbtn" onClick={onWatch}>▶ Watch live</button>}
