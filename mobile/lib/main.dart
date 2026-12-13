@@ -119,7 +119,9 @@ class _WatchPageState extends State<WatchPage> {
     final r = await http.get(Uri.parse('$api/api/stream/${widget.match['id']}'), headers: {'Authorization': 'Bearer $token'});
     if (r.statusCode == 401) return setState(() { needLogin = true; msg = 'Log in to watch'; });
     if (r.statusCode != 200) return setState(() => msg = 'No stream available for this match yet');
-    video = VideoPlayerController.networkUrl(Uri.parse(jsonDecode(r.body)['url']));
+    final info = jsonDecode(r.body);
+    if (info['type'] == 'embed') return setState(() => msg = 'This match plays on the StreamNova website');
+    video = VideoPlayerController.networkUrl(Uri.parse(info['url']));
     await video!.initialize();
     chewie = ChewieController(videoPlayerController: video!, autoPlay: true);
     setState(() { needLogin = false; msg = ''; });

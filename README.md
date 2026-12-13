@@ -23,6 +23,11 @@ Set `FOOTBALL_DATA_KEY` in `backend/.env` (free key from football-data.org). Tod
     # put DATABASE_URL from backend/.env.example into backend/.env, then restart the backend
     cd backend && npm test        # database tests
 
+## Free providers and legal pages
+The website has a "Free to watch" page (`web/src/providers.js`) linking to official free services (FIFA+, Pluto TV, Tubi, Red Bull TV, BBC iPlayer and others). Availability depends on the viewer's country. Footer pages (About, Terms, Privacy, Contact, Report content) are starter text in `web/src/legal.js`: set `VITE_CONTACT_EMAIL` and have a lawyer review them before launch.
+
+Streams: paste an `.m3u8` link (plays in our player) or an official YouTube live link (plays in YouTube's own embed, only works if the channel allows embedding).
+
 ## Notes
 - Data Saver: caps playback at 480p (web via hls.js level cap, app via saved setting), responses are small and cacheable.
 - Stream URLs are only given to logged-in users. Add licensed HLS (.m3u8) URLs per match in the admin panel. Only use streams you have rights to broadcast.

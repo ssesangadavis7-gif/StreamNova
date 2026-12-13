@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { footballMatches } from "./sports.js";
 import { parseM3U, parseJSON } from "./playlist.js";
 import { createStore } from "./db.js";
+import { streamInfo } from "./streams.js";
 
 const store = await createStore();
 const app = express();
@@ -51,7 +52,8 @@ app.post("/api/auth/login", wrap(async (req, res) => {
 app.get("/api/stream/:id", auth, wrap(async (req, res) => {
   const m = await store.get(+req.params.id);
   if (!m || m.hidden || !m.streamUrl) return res.status(404).json({ error: "No stream for this match yet" });
-  res.json({ url: m.streamUrl });
+  const info = streamInfo(m.streamUrl);
+  info ? res.json(info) : res.status(404).json({ error: "Stream link is not valid" });
 }));
 
 // Admin

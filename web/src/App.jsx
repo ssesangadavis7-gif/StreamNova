@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
+import PROVIDERS from "./providers.js";
+import { LEGAL } from "./legal.js";
 
 const API = import.meta.env.VITE_API || "http://localhost:4000";
 const SPORTS = ["All", "Football", "Basketball", "Tennis", "Cricket"];
@@ -13,6 +15,7 @@ function Player({ match, dataSaver, onClose }) {
   const [msg, setMsg] = useState("Loading stream…");
   const [auth, setAuth] = useState({ email: "", password: "" });
   const [need, setNeed] = useState(false);
+  const [embed, setEmbed] = useState("");
 
   async function start() {
     const token = localStorage.getItem("sn_token");
@@ -20,7 +23,8 @@ function Player({ match, dataSaver, onClose }) {
     if (r.status === 401) { setNeed(true); return setMsg("Log in to watch"); }
     if (!r.ok) return setMsg("No stream available for this match yet");
     setNeed(false);
-    const { url } = await r.json();
+    const { url, type } = await r.json();
+    if (type === "embed") { setEmbed(url); return setMsg(""); }
     if (Hls.isSupported()) {
       const hls = new Hls({ capLevelToPlayerSize: true, startLevel: dataSaver ? 0 : -1 });
       hls.loadSource(url); hls.attachMedia(video.current);
@@ -41,7 +45,7 @@ function Player({ match, dataSaver, onClose }) {
   return (
     <div className="overlay">
       <div className="pbox">
-        <video ref={video} controls playsInline />
+        {embed ? <iframe className="vid" src={embed} title="Live stream" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen sandbox="allow-scripts allow-same-origin allow-presentation" /> : <video ref={video} controls playsInline />}
         <div className="ptitle">{match.home} {match.score} {match.away}</div>
         {msg && <div className="pmsg">{msg}</div>}
         {need && (
@@ -73,24 +77,56 @@ export default function App() {
   }, [sport]);
 
   const toggle = () => { const v = !dataSaver; setDataSaver(v); localStorage.setItem("sn_ds", v ? "1" : "0"); };
-  const live = matches.filter(m => m.live);
+  const [view, setView] = useState("matches");
+  const [q, setQ] = useState("");
+  const [legal, setLegal] = useState("");
+  const shown = matches.filter(m => `${m.home} ${m.away} ${m.league} ${m.sport}`.toLowerCase().includes(q.toLowerCase()));
+  const live = shown.filter(m => m.live);
 
   return (
     <>
       <header>
         <div className="logo"><svg width="30" height="30" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6d4aff" /><stop offset="1" stopColor="#00c2ff" /></linearGradient></defs><circle cx="16" cy="16" r="15" fill="url(#g)" /><path d="M12 9l11 7-11 7z" fill="#fff" /></svg>StreamNova</div>
+        <nav>
+          <button className={"pill" + (view === "matches" ? " on" : "")} onClick={() => setView("matches")}>Matches</button>
+          <button className={"pill" + (view === "free" ? " on" : "")} onClick={() => setView("free")}>Free to watch</button>
+        </nav>
         <span className="sp" />
         <button className={"pill" + (dataSaver ? " on" : "")} onClick={toggle}>Data Saver: {dataSaver ? "On" : "Off"}</button>
       </header>
       <main>
-        <h2 className="sec"><span className="dot" />Live now</h2>
-        <div className="grid">
-          {loading ? [1, 2, 3].map(i => <div key={i} className="sk" />) :
-            live.length ? live.map(m => <Card key={m.id} m={m} onWatch={() => setWatch(m)} />) : <p className="mu">No live matches right now.</p>}
-        </div>
-        <div className="tabs">{SPORTS.map(s => <button key={s} className={"pill" + (s === sport ? " on" : "")} onClick={() => setSport(s)}>{s}</button>)}</div>
-        <div className="grid">{!loading && matches.map(m => <Card key={m.id} m={m} onWatch={() => setWatch(m)} />)}</div>
+        {view === "free" ? (
+          <>
+            <h2 className="sec">Free and legal ways to watch</h2>
+            <p className="mu">These are official services. What you can watch depends on your country, and some need a free account. We link to them; we do not host their video.</p>
+            <div className="grid">{PROVIDERS.map(p => (
+              <a key={p.name} className="card prov" href={p.url} target="_blank" rel="noopener noreferrer">
+                <b>{p.name}</b><div className="mu">{p.sports}</div><p>{p.note}</p><span className="live">Visit ↗</span>
+              </a>))}
+            </div>
+          </>
+        ) : (
+          <>
+            <input className="search" placeholder="Search teams, leagues or sports" value={q} onChange={e => setQ(e.target.value)} />
+            <h2 className="sec"><span className="dot" />Live now</h2>
+            <div className="grid">
+              {loading ? [1, 2, 3].map(i => <div key={i} className="sk" />) :
+                live.length ? live.map(m => <Card key={m.id} m={m} onWatch={() => setWatch(m)} />) : <p className="mu">No live matches right now.</p>}
+            </div>
+            <div className="tabs">{SPORTS.map(s => <button key={s} className={"pill" + (s === sport ? " on" : "")} onClick={() => setSport(s)}>{s}</button>)}</div>
+            <div className="grid">{!loading && shown.map(m => <Card key={m.id} m={m} onWatch={() => setWatch(m)} />)}</div>
+          </>
+        )}
       </main>
+      <footer>
+        {Object.keys(LEGAL).map(k => <button key={k} onClick={() => setLegal(k)}>{k}</button>)}
+        <span className="mu">© {new Date().getFullYear()} StreamNova</span>
+      </footer>
+      {legal && (
+        <div className="overlay" onClick={() => setLegal("")}>
+          <div className="legal" onClick={e => e.stopPropagation()}><h3>{legal}</h3><p>{LEGAL[legal]}</p><button className="wbtn" onClick={() => setLegal("")}>Close</button></div>
+        </div>
+      )}
       {watch && <Player match={watch} dataSaver={dataSaver} onClose={() => setWatch(null)} />}
     </>
   );
