@@ -22,3 +22,6 @@ Set `FOOTBALL_DATA_KEY` in `backend/.env` (free key from football-data.org). Tod
 - Data Saver: caps playback at 480p (web via hls.js level cap, app via saved setting), responses are small and cacheable.
 - Stream URLs are only given to logged-in users. Add licensed HLS (.m3u8) URLs per match in the admin panel. Only use streams you have rights to broadcast.
 - The backend currently stores data in memory; `schema.sql` is the PostgreSQL version to wire in with `pg` before production.
+
+## Bulk import
+In the admin panel, paste or upload an M3U playlist or JSON list from a source you are licensed to use (for example, a playlist given by a rights holder). Each entry becomes a live channel with its stream link. JSON format: `[{"name":"Channel 1","sport":"Football","url":"https://.../index.m3u8"}]`.

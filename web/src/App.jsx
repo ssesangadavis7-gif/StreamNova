@@ -100,7 +100,7 @@ function Card({ m, onWatch }) {
   return (
     <div className="card">
       <div className="mu">{m.sport} {m.live && <span className="live">● LIVE</span>}</div>
-      <div className="row"><span>{m.home}</span><span>vs</span><span>{m.away}</span></div>
+      <div className="row"><span>{m.home}</span>{m.away && <><span>vs</span><span>{m.away}</span></>}</div>
       <div className="row"><span>{m.score || (m.kickoff && new Date(m.kickoff).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span></div>
       {m.live && <button className="wbtn" onClick={onWatch}>▶ Watch live</button>}
     </div>

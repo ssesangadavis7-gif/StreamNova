@@ -8,6 +8,10 @@ button{background:#6d4aff;border:0;cursor:pointer}.r{display:flex;gap:8px;align-
 <div id="f" hidden><h3>Add match</h3>
 <input id="sport" placeholder="Sport"><input id="home" placeholder="Home"><input id="away" placeholder="Away"><input id="score" placeholder="Score">
 <input id="url" placeholder="Licensed HLS .m3u8 URL"><button onclick="add()">Add</button></div>
+<h3>Import licensed playlist</h3>
+<p style="opacity:.7;font-size:14px">Paste an M3U playlist or a JSON list from a source you have rights to, or choose a file. Only http(s) links are imported.</p>
+<textarea id="pl" rows="5" style="width:100%;background:#131a2d;color:#fff;border:1px solid #333;border-radius:8px;padding:8px"></textarea>
+<input id="pf" type="file" accept=".m3u,.m3u8,.json,.txt"><button onclick="imp()">Import</button>
 <div id="l"></div>
 <script>
 const H=()=>({"x-admin-key":k.value,"Content-Type":"application/json"});
@@ -19,5 +23,9 @@ const x=document.createElement("button");x.textContent="Delete";x.onclick=()=>de
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function upd(id,b){await fetch("/api/admin/matches/"+id,{method:"PUT",headers:H(),body:JSON.stringify(b)});load()}
 async function del(id){await fetch("/api/admin/matches/"+id,{method:"DELETE",headers:H()});load()}
+async function imp(){let t=pl.value;if(pf.files[0])t=await pf.files[0].text();let json=false;
+try{if(JSON.parse(t) instanceof Array)json=true}catch{}
+const h=H();h["Content-Type"]=json?"application/json":"text/plain";
+const r=await fetch("/api/admin/import",{method:"POST",headers:h,body:t});const d=await r.json();alert(d.error||("Imported "+d.imported));load()}
 async function add(){await fetch("/api/admin/matches",{method:"POST",headers:H(),body:JSON.stringify({sport:sport.value,home:home.value,away:away.value,score:score.value,streamUrl:url.value})});load()}
 </script></body></html>

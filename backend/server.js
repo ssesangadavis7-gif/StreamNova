@@ -3,6 +3,7 @@ import cors from "cors";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { footballMatches } from "./sports.js";
+import { parseM3U, parseJSON } from "./playlist.js";
 
 const app = express();
 app.use(cors());
@@ -62,6 +63,12 @@ app.get("/api/stream/:id", auth, (req, res) => {
 // Admin
 app.get("/api/admin/matches", admin, (_, res) => res.json(matches));
 app.post("/api/admin/matches", admin, (req, res) => { const m = { id: nextId++, live: false, streamUrl: "", ...req.body }; matches.push(m); res.status(201).json(m); });
+app.post("/api/admin/import", admin, express.text({ type: "*/*", limit: "2mb" }), (req, res) => {
+  const items = (Array.isArray(req.body) ? parseJSON(req.body) : typeof req.body === "string" ? parseM3U(req.body) : []).slice(0, 500);
+  if (!items.length) return res.status(400).json({ error: "No valid http(s) stream links found" });
+  items.forEach(i => matches.push({ id: nextId++, ...i }));
+  res.json({ imported: items.length });
+});
 app.put("/api/admin/matches/:id", admin, (req, res) => {
   const m = matches.find(x => x.id === +req.params.id);
   if (!m) return res.status(404).json({ error: "Not found" });
