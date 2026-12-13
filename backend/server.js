@@ -3,6 +3,9 @@ import cors from "cors";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import compression from "compression";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import { timingSafeEqual } from "node:crypto";
 import { feedMatches } from "./sports.js";
 import { parseM3U, parseJSON } from "./playlist.js";
 import { createStore } from "./db.js";
@@ -13,10 +16,16 @@ if (process.env.NODE_ENV === "production" && (!process.env.JWT_SECRET || !proces
 }
 const store = await createStore();
 const app = express();
+app.set("trust proxy", 1); // behind the host's proxy, so rate limits see the real visitor address
+app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: "cross-origin" } }));
 const ORIGINS = (process.env.CORS_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
 app.use(cors(ORIGINS.length ? { origin: ORIGINS } : undefined)); // set CORS_ORIGIN to your website address in production
 app.use(compression()); // smaller responses = less data for viewers
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
+const limit = (windowMin, max, extra = {}) => rateLimit({ windowMs: windowMin * 60_000, limit: max, standardHeaders: true, legacyHeaders: false, message: { error: "Too many attempts, try again later" }, ...extra });
+app.use("/api/", limit(1, 300));                                                  // general
+app.use("/api/auth/", limit(15, 10));                                             // login / sign-up guessing
+app.use("/api/admin/", limit(15, 10, { skipSuccessfulRequests: true }));          // only failed admin attempts count
 app.use(express.static(new URL("./public", import.meta.url).pathname));
 
 const SECRET = process.env.JWT_SECRET || "change-me";
@@ -28,8 +37,9 @@ const auth = (req, res, next) => {
   try { req.user = jwt.verify((req.headers.authorization || "").replace("Bearer ", ""), SECRET); next(); }
   catch { res.status(401).json({ error: "Login required" }); }
 };
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 const admin = (req, res, next) =>
-  req.headers["x-admin-key"] === ADMIN_KEY ? next() : res.status(403).json({ error: "Admin only" });
+  same(req.headers["x-admin-key"] || "", ADMIN_KEY) ? next() : res.status(403).json({ error: "Admin only" });
 
 app.get("/api/health", (_, res) => res.json({ ok: true, store: store.kind }));
 
